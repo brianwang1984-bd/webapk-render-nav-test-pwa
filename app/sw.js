@@ -1,4 +1,4 @@
-const CACHE = "webapk-render-nav-test-v1";
+const CACHE = "webapk-render-nav-test-v2";
 const ASSETS = [
   "./",
   "./index.html",

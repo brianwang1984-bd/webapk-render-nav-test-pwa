@@ -35,7 +35,7 @@
       }
       ol { padding-left: 20px; }
       li { margin: 8px 0; }
-      a.btn {
+      a.btn, button.btn {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -50,6 +50,7 @@
         text-decoration: none;
         text-align: center;
       }
+      button.btn { width: 100%; border: 0; cursor: pointer; font-family: inherit; }
       .note {
         border: 1px solid #334155;
         border-radius: 12px;
@@ -83,6 +84,24 @@
       <a class="btn" id="go" href="./app/">
         Open in-scope PWA URL (same tab / target=_self)
       </a>
+
+      <h2>FE v0-style direct intent &rarr; PWA</h2>
+      <p>
+        From a Chrome tab, this button calls <code>location.replace(intent://...)</code>
+        with an HTTPS <code>VIEW</code> / <code>BROWSABLE</code> target inside this
+        site's installed WebAPK scope. Like the recharge FE v0 path, it does not
+        specify a package and includes an encoded browser fallback URL.
+      </p>
+      <button class="btn" id="direct-intent" type="button">
+        Open installed PWA (FE v0-style intent)
+      </button>
+      <p>
+        The target and fallback share a generated <code>jump_id</code>, but carry
+        <code>pwa_redirect_entry=intent</code> and
+        <code>pwa_redirect_entry=fallback</code> respectively. The destination
+        shows the arrival route and display mode; an <code>intent</code> route
+        in a regular Chrome tab is still a failed PWA launch.
+      </p>
 
       <h2>target=_blank &rarr; in-scope PWA (WebAPK-launch repro)</h2>
       <p>
@@ -175,6 +194,25 @@
     </main>
     <script>
       document.getElementById("here").textContent = location.href;
+      document.getElementById("direct-intent").addEventListener("click", function () {
+        var jumpId = crypto.randomUUID();
+        var target = new URL("./app/", location.href);
+        target.searchParams.set("open_from", "pwa");
+        target.searchParams.set("jump_id", jumpId);
+        target.searchParams.set("pwa_redirect_entry", "intent");
+        var fallback = new URL(target.href);
+        fallback.searchParams.set("pwa_redirect_entry", "fallback");
+        var intentUrl =
+          "intent://" + target.host + target.pathname + target.search +
+          "#Intent;scheme=https;action=android.intent.action.VIEW;" +
+          "category=android.intent.category.BROWSABLE;" +
+          "S.browser_fallback_url=" + encodeURIComponent(fallback.href) + ";end";
+        console.log("[INTENT-TEST] FE v0-style direct jump", JSON.stringify({
+          jump_id: jumpId,
+          intent_url: intentUrl
+        }));
+        window.location.replace(intentUrl);
+      });
       (function () {
         var hasOpener = (window.opener != null);
         var openerType = (window.opener === null ? "null" : typeof window.opener);

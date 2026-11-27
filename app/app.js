@@ -35,6 +35,18 @@
     mode.dataset.kind = standalone ? "app" : "tab";
   }
 
+  const params = new URLSearchParams(location.search);
+  if (params.get("open_from") === "pwa" && params.has("jump_id")) {
+    const route = params.get("pwa_redirect_entry");
+    const result = document.getElementById("jump-result");
+    if (result) {
+      result.hidden = false;
+      result.textContent = "Jump ID: " + params.get("jump_id") +
+        " | Arrival route: " + (route || "(missing)") +
+        " | " + (standalone ? "PWA launch succeeded" : "PWA launch failed (browser tab)");
+    }
+  }
+
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker
       .register("./sw.js", { scope: "./" })
