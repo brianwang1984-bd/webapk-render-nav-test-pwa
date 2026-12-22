@@ -39,6 +39,25 @@
       }
       #mode[data-kind="app"] { color: #86efac; font-weight: 700; }
       #mode[data-kind="tab"] { color: #fcd34d; font-weight: 700; }
+      #jump-result {
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin: 14px 0;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: left;
+        word-break: break-word;
+      }
+      #jump-result[data-verdict="pass"] {
+        background: #14532d;
+        border: 1px solid #4ade80;
+        color: #dcfce7;
+      }
+      #jump-result[data-verdict="fail"] {
+        background: #7f1d1d;
+        border: 1px solid #f87171;
+        color: #fee2e2;
+      }
       button, a.btn {
         display: inline-block;
         margin: 10px 6px 0;
@@ -77,7 +96,8 @@
         This page is the WebAPK start URL / scope.
         Install it from Chrome, then return to the
         <a class="btn" href="../">out-of-scope landing page</a>
-        and tap the in-scope link from a Chrome tab.
+        or open the
+        <a class="btn" href="./in-scope-intent.html">in-scope intent test page</a>.
       </p>
       <button id="install" hidden>Install this PWA</button>
       <p class="path">Current URL: <code id="loc"></code></p>

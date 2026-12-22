@@ -1,7 +1,8 @@
-const CACHE = "webapk-render-nav-test-v2";
+const CACHE = "webapk-render-nav-test-v3";
 const ASSETS = [
   "./",
   "./index.html",
+  "./in-scope-intent.html",
   "./app.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",

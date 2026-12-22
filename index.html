@@ -103,6 +103,23 @@
         in a regular Chrome tab is still a failed PWA launch.
       </p>
 
+      <h2>In-scope <code>intent://</code> test page (<code>/app/in-scope-intent.html</code>)</h2>
+      <p>
+        To reproduce the <strong>in-scope &rarr; in-scope</strong> <code>intent://</code>
+        bug (where Chrome is already inside <code>/app/</code> scope), open
+        <code>/webapk-render-nav-test-pwa/app/in-scope-intent.html</code> in a
+        <strong>Chrome tab</strong>. Because tapping a regular link from here to
+        <code>/app/</code> launches the WebAPK on M158+, copy the URL and paste
+        it into Chrome's address bar (or long-press the link &rarr;
+        <em>Open in new tab</em>).
+      </p>
+      <button class="btn" id="copy-in-scope-url" type="button">
+        Copy /app/in-scope-intent.html URL (paste in Chrome)
+      </button>
+      <a class="btn" id="open-in-scope-page" href="./app/in-scope-intent.html">
+        Open /app/in-scope-intent.html (long-press &rarr; Open in new tab)
+      </a>
+
       <h2>target=_blank &rarr; in-scope PWA (WebAPK-launch repro)</h2>
       <p>
         These open the in-scope PWA URL (<code>./app/</code>) in a new tab. In
@@ -200,6 +217,7 @@
         target.searchParams.set("open_from", "pwa");
         target.searchParams.set("jump_id", jumpId);
         target.searchParams.set("pwa_redirect_entry", "intent");
+        target.searchParams.set("from_scope", "out_of_scope");
         var fallback = new URL(target.href);
         fallback.searchParams.set("pwa_redirect_entry", "fallback");
         var intentUrl =
@@ -213,6 +231,22 @@
         }));
         window.location.replace(intentUrl);
       });
+      (function () {
+        var copyBtn = document.getElementById("copy-in-scope-url");
+        if (!copyBtn) return;
+        copyBtn.addEventListener("click", function () {
+          var inScopeUrl = new URL("./app/in-scope-intent.html", location.href).href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(inScopeUrl).then(function () {
+              copyBtn.textContent = "Copied! Paste into Chrome address bar";
+            }, function () {
+              window.prompt("Copy URL and paste in Chrome address bar:", inScopeUrl);
+            });
+          } else {
+            window.prompt("Copy URL and paste in Chrome address bar:", inScopeUrl);
+          }
+        });
+      })();
       (function () {
         var hasOpener = (window.opener != null);
         var openerType = (window.opener === null ? "null" : typeof window.opener);

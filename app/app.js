@@ -35,16 +35,47 @@
     mode.dataset.kind = standalone ? "app" : "tab";
   }
 
+  const scopeHint = document.getElementById("scope-hint");
+  if (scopeHint) {
+    scopeHint.innerHTML = standalone
+      ? "<strong>Inside installed WebAPK:</strong> tapping an <code>intent://</code> button below exercises the already-in-WebAPK guard (should navigate inside the WebAPK without looping). To test Chrome tab &rarr; WebAPK launch, copy this page URL and paste it into Chrome's address bar."
+      : "<strong>Ready to test (Chrome tab inside <code>/app/</code> scope):</strong> tap Button 1 or 2 to test in-scope <code>intent://</code> &rarr; WebAPK launch, or Button 3 for the plain <code>https://</code> negative control.";
+  }
+
   const params = new URLSearchParams(location.search);
   if (params.get("open_from") === "pwa" && params.has("jump_id")) {
     const route = params.get("pwa_redirect_entry");
+    const fromScope = params.get("from_scope");
+    const ref = document.referrer || "(empty)";
+    const isHttpsControl = route === "https_same_scope";
+    const passed = isHttpsControl ? !standalone : standalone;
+    const summary = isHttpsControl
+      ? (standalone
+          ? "UNEXPECTED: plain https:// same-scope link launched WebAPK"
+          : "PASS: plain https:// same-scope link stayed in Chrome tab")
+      : (standalone
+          ? "PASS: WebAPK launch succeeded (standalone)"
+          : "FAIL: stayed in Chrome tab (WebAPK did not launch)");
     const result = document.getElementById("jump-result");
     if (result) {
       result.hidden = false;
-      result.textContent = "Jump ID: " + params.get("jump_id") +
+      result.dataset.verdict = passed ? "pass" : "fail";
+      result.textContent =
+        summary +
+        " | Origin: " + (fromScope || "(unspecified)") +
         " | Arrival route: " + (route || "(missing)") +
-        " | " + (standalone ? "PWA launch succeeded" : "PWA launch failed (browser tab)");
+        " | Referrer: " + ref +
+        " | Jump ID: " + params.get("jump_id");
     }
+    console.log("[JUMP-RESULT]", JSON.stringify({
+      passed: passed,
+      standalone: standalone,
+      from_scope: fromScope,
+      pwa_redirect_entry: route,
+      referrer: ref,
+      jump_id: params.get("jump_id"),
+      url: location.href
+    }));
   }
 
   if ("serviceWorker" in navigator) {

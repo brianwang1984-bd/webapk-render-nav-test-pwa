@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>In-Scope intent:// Repro · WebAPK Test</title>
+    <link rel="manifest" href="./manifest.webmanifest" type="application/manifest+json" />
+    <meta name="theme-color" content="#1e1b4b" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #1e1b4b;
+        color: #e0e7ff;
+        line-height: 1.5;
+      }
+      main { max-width: 720px; margin: 0 auto; padding: 92px 20px 64px; }
+      h1 { margin: 0 0 8px; font-size: 26px; }
+      h2 { margin: 28px 0 8px; font-size: 19px; }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: #a5b4fc;
+        margin: 0 0 10px;
+      }
+      p { color: #c7d2fe; }
+      code, .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        background: rgba(0, 0, 0, .32);
+        padding: 2px 6px;
+        border-radius: 6px;
+      }
+      #mode[data-kind="app"] { color: #86efac; font-weight: 700; }
+      #mode[data-kind="tab"] { color: #fcd34d; font-weight: 700; }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 76px;
+        margin: 14px 0;
+        padding: 14px 18px;
+        border: 0;
+        border-radius: 14px;
+        background: #f8fafc;
+        color: #1e1b4b;
+        font-family: inherit;
+        font-weight: 800;
+        font-size: 18px;
+        text-decoration: none;
+        text-align: center;
+        cursor: pointer;
+      }
+      .btn.secondary {
+        background: #312e81;
+        color: #e0e7ff;
+        border: 1px solid #6366f1;
+        min-height: 60px;
+        font-size: 16px;
+      }
+      .btn.subtle {
+        background: rgba(255, 255, 255, .1);
+        color: #e0e7ff;
+        border: 1px solid rgba(199, 210, 254, .35);
+        min-height: 48px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .note {
+        border: 1px solid #4338ca;
+        border-radius: 12px;
+        padding: 14px 16px;
+        background: rgba(15, 23, 42, .45);
+        font-size: 14px;
+        margin: 16px 0;
+      }
+      .note strong { color: #f8fafc; }
+      #jump-result {
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin: 16px 0;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: left;
+        word-break: break-word;
+      }
+      #jump-result[data-verdict="pass"] {
+        background: #14532d;
+        border: 1px solid #4ade80;
+        color: #dcfce7;
+      }
+      #jump-result[data-verdict="fail"] {
+        background: #7f1d1d;
+        border: 1px solid #f87171;
+        color: #fee2e2;
+      }
+      .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+      .links a {
+        color: #c7d2fe;
+        text-decoration: underline;
+        font-size: 14px;
+      }
+      .path { margin-top: 24px; font-size: 13px; opacity: .85; word-break: break-all; }
+      #opener-banner {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+        padding: 14px 16px; text-align: center; font-weight: 800; font-size: 24px;
+        box-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+      }
+      #opener-banner.ok  { background: #166534; color: #dcfce7; }
+      #opener-banner.bad { background: #991b1b; color: #fee2e2; }
+      #opener-banner .sub { display: block; font-size: 13px; font-weight: 600; opacity: .9; margin-top: 4px; }
+    </style>
+  </head>
+  <body>
+    <div id="opener-banner">…</div>
+    <main>
+      <p class="badge">In-scope test start page · /webapk-render-nav-test-pwa/app/in-scope-intent.html</p>
+      <h1>In-Scope <code>intent://</code> &rarr; WebAPK Repro</h1>
+      <p>
+        Display mode: <span id="mode">…</span>
+      </p>
+      <div class="note" id="scope-hint">
+        Checking display mode…
+      </div>
+      <div id="jump-result" hidden></div>
+
+      <h2>1. Primary repro (in-scope <code>intent://</code> &rarr; <code>/app/</code>)</h2>
+      <p>
+        From a Chrome tab already inside <code>/app/</code> scope, calls
+        <code>window.location.replace(intent://...)</code> targeting
+        <code>/webapk-render-nav-test-pwa/app/</code> with HTTPS
+        <code>VIEW</code> / <code>BROWSABLE</code>, no package, and an encoded
+        <code>S.browser_fallback_url</code>.
+      </p>
+      <button class="btn" id="in-scope-intent-root" type="button">
+        Open installed PWA (in-scope intent:// &rarr; /app/)
+      </button>
+
+      <h2>2. Same-URL variant (in-scope <code>intent://</code> &rarr; this page)</h2>
+      <p>
+        Same FE v0-style <code>intent://</code>, targeting this exact path
+        (<code>/app/in-scope-intent.html</code>), matching
+        <code>/coin &rarr; intent://.../coin</code>.
+      </p>
+      <button class="btn secondary" id="in-scope-intent-self" type="button">
+        Open installed PWA (same-page intent:// &rarr; this page)
+      </button>
+
+      <h2>3. Negative control (plain <code>https://</code> same-scope link)</h2>
+      <p>
+        Ordinary in-scope link to <code>./</code>. Must stay in the Chrome tab
+        on both unpatched and patched Chrome (<code>shouldStayWithinHost</code>).
+      </p>
+      <a class="btn secondary" id="in-scope-https-control"
+         href="./?open_from=pwa&amp;pwa_redirect_entry=https_same_scope&amp;from_scope=in_scope">
+        Negative control: plain https:// link &rarr; /app/ (must stay in Chrome)
+      </a>
+
+      <button class="btn subtle" id="copy-this-url" type="button">
+        Copy this page URL (paste in Chrome address bar)
+      </button>
+
+      <div class="note">
+        <p><strong>Expected results (Android S+, domain state 1024, Chrome tab)</strong></p>
+        <p>
+          <strong>Unpatched Chrome:</strong> Buttons 1 &amp; 2 stay in the Chrome tab
+          (<code>isNavigationToSelf</code> strips <code>intent://</code> to <code>https://</code>,
+          then <code>shouldStayWithinHost</code> suppresses WebAPK launch).<br />
+          <strong>Patched Chrome:</strong> Buttons 1 &amp; 2 launch the installed
+          WebAPK in <code>standalone</code> mode; Button 3 stays in Chrome.
+        </p>
+      </div>
+
+      <div class="links">
+        <a href="./">WebAPK start URL (/app/)</a>
+        <a href="../">Out-of-scope start page (/)</a>
+      </div>
+      <p class="path">Current URL: <code id="loc"></code></p>
+    </main>
+    <script src="./app.js"></script>
+    <script>
+      (function () {
+        function buildIntentJump(relPath, fromScope) {
+          var jumpId = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : ("jump-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+          var target = new URL(relPath, location.href);
+          target.search = "";
+          target.searchParams.set("open_from", "pwa");
+          target.searchParams.set("jump_id", jumpId);
+          target.searchParams.set("pwa_redirect_entry", "intent");
+          target.searchParams.set("from_scope", fromScope);
+
+          var fallback = new URL(target.href);
+          fallback.searchParams.set("pwa_redirect_entry", "fallback");
+
+          var intentUrl =
+            "intent://" + target.host + target.pathname + target.search +
+            "#Intent;scheme=https;action=android.intent.action.VIEW;" +
+            "category=android.intent.category.BROWSABLE;" +
+            "S.browser_fallback_url=" + encodeURIComponent(fallback.href) + ";end";
+
+          console.log("[INTENT-TEST] in-scope FE v0-style direct jump", JSON.stringify({
+            from_scope: fromScope,
+            jump_id: jumpId,
+            target_url: target.href,
+            intent_url: intentUrl
+          }));
+          window.location.replace(intentUrl);
+        }
+
+        document.getElementById("in-scope-intent-root").addEventListener("click", function () {
+          buildIntentJump("./", "in_scope");
+        });
+
+        document.getElementById("in-scope-intent-self").addEventListener("click", function () {
+          buildIntentJump("./in-scope-intent.html", "in_scope_self");
+        });
+
+        document.getElementById("in-scope-https-control").addEventListener("click", function (ev) {
+          var jumpId = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : ("jump-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+          var target = new URL("./", location.href);
+          target.searchParams.set("open_from", "pwa");
+          target.searchParams.set("jump_id", jumpId);
+          target.searchParams.set("pwa_redirect_entry", "https_same_scope");
+          target.searchParams.set("from_scope", "in_scope");
+          ev.currentTarget.href = target.href;
+        });
+
+        var copyBtn = document.getElementById("copy-this-url");
+        copyBtn.addEventListener("click", function () {
+          var cleanUrl = new URL("./in-scope-intent.html", location.href).href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cleanUrl).then(function () {
+              copyBtn.textContent = "Copied! Paste into Chrome address bar";
+            }, function () {
+              window.prompt("Copy URL and paste in Chrome address bar:", cleanUrl);
+            });
+          } else {
+            window.prompt("Copy URL and paste in Chrome address bar:", cleanUrl);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
